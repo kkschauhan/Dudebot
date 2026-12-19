@@ -161,3 +161,17 @@ test('development sweep is isolated and all regression cases pass', async () => 
   const report = await replay(examples.filter(x => x.split !== 'challenge'));
   assert.deepEqual(report.rows.filter(x => !x.correct), []);
 });
+
+test('the default provider constrains fact selection and keeps commands in JSON mode', async () => {
+  const calls = [];
+  const model = groq('fake', undefined, async (_, init) => {
+    calls.push(JSON.parse(init.body));
+    return { ok: true, json: async () => ({ choices: [{ message: { content: '{}' } }] }) };
+  });
+  await model('select', { facts: ['example'] });
+  await model('task', { message: 'Create a task' });
+  assert.equal(calls[0].model, 'openai/gpt-oss-20b');
+  assert.equal(calls[0].response_format.json_schema.strict, true);
+  assert.equal(calls[0].response_format.json_schema.schema.additionalProperties, false);
+  assert.equal(calls[1].response_format.type, 'json_object');
+});

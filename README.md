@@ -58,7 +58,7 @@ On this synthetic regression suite the default policy passed **37/37**. Returnin
 
 ## Optional Groq integration
 
-Set `GROQ_API_KEY` in the server environment or an untracked `server/.env` file. Set `GROQ_MODEL` to override the default in [the adapter](server/groq.js). Restart the server. On Vercel, configure these values in the project environment and deploy from the repository root using [vercel.json](vercel.json).
+Set `GROQ_API_KEY` in the server environment or an untracked `server/.env` file. The [adapter](server/groq.js) uses `openai/gpt-oss-20b` with a strict JSON schema for evidence selection. Override `GROQ_MODEL` to use another Groq model that supports JSON object mode. Restart the server. On Vercel, configure these values in the project environment and deploy from the repository root using [vercel.json](vercel.json).
 
 When enabled, the provider receives the question and candidate facts to select by index. Invalid selections or timeouts return the full matched section. For task and note commands, Groq can receive the command, task text, completion status, note titles and IDs. The command planner receives no saved note bodies. Plain task creation works locally. Other commands without a planner direct you to the manual panels.
 
