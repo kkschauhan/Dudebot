@@ -1,6 +1,8 @@
 # DudeBot 🤖
 
-An enterprise-grade AI assistant for workplace queries and task automation, built with modern web technologies and RAG (Retrieval-Augmented Generation) capabilities.
+DudeBot helps new hires look up workplace policies, check the sources behind answers and track onboarding tasks. Try asking “How do I apply for leave?” and compare the answer with the sample policy.
+
+[Open the demo](https://dudebot-mauve.vercel.app) · [Browse the knowledge base](server/knowledge_base.js) · [Run the API locally](#quick-start)
 
 **Developed by:** [@shreyaxgarg](https://github.com/shreyaxgarg) & [@kkschauhan](https://github.com/kkschauhan)
 
@@ -37,52 +39,22 @@ An enterprise-grade AI assistant for workplace queries and task automation, buil
 
 ## Quick Start
 
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-- Groq API key (free tier available)
+### Run the API locally
 
-### Installation
+Use Node.js 18 or later and npm. You can search the sample knowledge base without a model key.
 
-1. **Clone and install dependencies:**
-   ```bash
-   git clone <repository-url>
-   cd dudebot
-   npm run install-all
-   ```
-
-2. **Environment Setup:**
-   ```bash
-   # Create .env file in server directory
-   cd server
-   echo "GROQ_API_KEY=your_groq_api_key_here" > .env
-   ```
-
-3. **Install Dependencies:**
-   ```bash
-   npm run install-all
-   ```
-
-4. **Start Development:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser:**
-   - Application: http://localhost:5000
-
-## Environment Variables
-
-Create a `.env` file in the `server` directory:
-
-```env
-# Groq API (for AI responses)
-GROQ_API_KEY=your_groq_api_key_here
-
-# Server Configuration
-PORT=5000
-NODE_ENV=development
+```bash
+git clone https://github.com/kkschauhan/Dudebot.git
+cd Dudebot/server
+npm ci
+npm start
 ```
+
+Open [the category list](http://localhost:5000/api/categories) or [search for leave policies](http://localhost:5000/api/search?q=leave). The local server runs the API. For the chat interface, use the [hosted demo](https://dudebot-mauve.vercel.app).
+
+### Environment variables
+
+For model responses, set `GROQ_API_KEY` in the server environment or in a local `server/.env` file, then restart the server. Keep the key out of version control and client code. The API uses port 5000 unless you set `PORT`.
 
 ## 🔌 API Endpoints
 
@@ -108,21 +80,7 @@ NODE_ENV=development
 
 ## Deployment
 
-### Vercel Deployment
-
-1. **Build the project:**
-   ```bash
-   npm run build
-   ```
-
-2. **Deploy to Vercel:**
-   ```bash
-   vercel --prod
-   ```
-
-### Environment Variables on Vercel
-
-Set the same environment variables in your Vercel project settings.
+Import the repository root into Vercel and set `GROQ_API_KEY` in the project environment. The [Vercel configuration](vercel.json) routes API requests to [the server](server/index.js) and serves the [chat interface](client/index.html) at the site root.
 
 ## 🎯 Usage Examples
 
@@ -159,7 +117,7 @@ The system includes comprehensive information about:
 
 ## License
 
-MIT License - see LICENSE file for details.
+MIT License.
 
 ## Support
 
