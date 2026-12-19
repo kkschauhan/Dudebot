@@ -1,0 +1,28 @@
+name: DudeBot evaluation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: node scripts/eval.js --json > report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-node-${{ matrix.node }}
+          path: report.json
+          retention-days: 14

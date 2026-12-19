@@ -1,0 +1,372 @@
+[
+  {
+    "split": "dev",
+    "message": "How can I check my leave balance?",
+    "route": "answer",
+    "source": "faq/leave-balance",
+    "fact": "My Profile"
+  },
+  {
+    "split": "dev",
+    "message": "How do I reset my password?",
+    "route": "answer",
+    "source": "it-support/password_reset",
+    "fact": "Forgot Password"
+  },
+  {
+    "split": "dev",
+    "message": "How can I contact IT support?",
+    "route": "answer",
+    "source": "contact/it",
+    "fact": "5555"
+  },
+  {
+    "split": "dev",
+    "message": "What are the office hours?",
+    "route": "answer",
+    "source": "facilities/office_hours",
+    "fact": "9:00 AM"
+  },
+  {
+    "split": "dev",
+    "message": "How many weeks of paternity leave?",
+    "route": "answer",
+    "source": "leave-policy/special_leave",
+    "fact": "2 weeks at full pay"
+  },
+  {
+    "split": "dev",
+    "message": "When do I need a medical certificate for sick leave?",
+    "route": "answer",
+    "source": "leave-policy/sick_leave",
+    "fact": "2 consecutive"
+  },
+  {
+    "split": "dev",
+    "message": "What does health insurance cover?",
+    "route": "answer",
+    "source": "benefits/health_insurance",
+    "fact": "Spouse"
+  },
+  {
+    "split": "dev",
+    "message": "What are the cafeteria hours?",
+    "route": "answer",
+    "source": "facilities/cafeteria",
+    "fact": "breakfast"
+  },
+  {
+    "split": "dev",
+    "message": "How do I update my pickup address?",
+    "route": "answer",
+    "source": "transportation/cab_service",
+    "fact": "TransportApp"
+  },
+  {
+    "split": "dev",
+    "message": "How much vacation can I carry forward?",
+    "route": "answer",
+    "source": "leave-policy/annual_leave",
+    "fact": "5 days"
+  },
+  {
+    "split": "dev",
+    "message": "How do I request a new laptop?",
+    "route": "answer",
+    "source": "it-support/new_laptop",
+    "fact": "Raise ticket"
+  },
+  {
+    "split": "dev",
+    "message": "What are the gym hours?",
+    "route": "answer",
+    "source": "facilities/recreation",
+    "fact": "6:00 AM"
+  },
+  {
+    "split": "dev",
+    "message": "Leave",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "Insurance",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "What is my salary?",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "Can you reset my password?",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "What is my current leave balance?",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "Book transport",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "How do I reset my password and check my leave balance?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "How much does a new laptop cost?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "Where is the cafeteria?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "Who won the cricket match?",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "What are the current veterinary insurance rules?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "What is the weather?",
+    "route": "defer"
+  },
+  {
+    "split": "dev",
+    "message": "What is the sick leave policy for interns working abroad?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "How many annual leave days can contractors in Brazil buy?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "What is the cafeteria menu for tomorrow?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "How does the gym membership work for family members?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "Is there a refund policy for cancelled cafeteria orders?",
+    "route": "ask"
+  },
+  {
+    "split": "dev",
+    "message": "Which laptop for VR development?",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "How much annual leave do we get?",
+    "route": "answer",
+    "source": "leave-policy/annual_leave",
+    "fact": "21 days"
+  },
+  {
+    "split": "test",
+    "message": "Documentation for sick leave",
+    "route": "answer",
+    "source": "leave-policy/sick_leave",
+    "fact": "Medical certificate"
+  },
+  {
+    "split": "test",
+    "message": "When is hybrid attendance required on core days?",
+    "route": "answer",
+    "source": "remote-work/hybrid_model",
+    "fact": "Wednesday"
+  },
+  {
+    "split": "test",
+    "message": "Full remote eligibility",
+    "route": "answer",
+    "source": "remote-work/full_remote",
+    "fact": "6 months"
+  },
+  {
+    "split": "test",
+    "message": "What are the BYOD minimum specs?",
+    "route": "answer",
+    "source": "byod/eligible_devices",
+    "fact": "8GB RAM"
+  },
+  {
+    "split": "test",
+    "message": "How long is the notice period?",
+    "route": "answer",
+    "source": "faq/notice-period",
+    "fact": "60 days"
+  },
+  {
+    "split": "test",
+    "message": "How do I book a guest house?",
+    "route": "answer",
+    "source": "faq/guest-house-booking",
+    "fact": "3 days"
+  },
+  {
+    "split": "test",
+    "message": "What is the late night cab limit?",
+    "route": "answer",
+    "source": "transportation/late_night",
+    "fact": "2,000"
+  },
+  {
+    "split": "test",
+    "message": "How do I contact HR?",
+    "route": "answer",
+    "source": "contact/hr",
+    "fact": "3333"
+  },
+  {
+    "split": "test",
+    "message": "IT helpdesk hours",
+    "route": "answer",
+    "source": "it-support/helpdesk",
+    "fact": "Monday-Friday"
+  },
+  {
+    "split": "test",
+    "message": "Can I work abroad?",
+    "route": "answer",
+    "source": "faq/work-abroad",
+    "fact": "HR and Legal"
+  },
+  {
+    "split": "test",
+    "message": "What is the life insurance cover?",
+    "route": "answer",
+    "source": "benefits/life_insurance",
+    "fact": "3x annual salary"
+  },
+  {
+    "split": "test",
+    "message": "When is lunch served at the cafeteria?",
+    "route": "answer",
+    "source": "facilities/cafeteria",
+    "fact": "12:00 PM"
+  },
+  {
+    "split": "test",
+    "message": "What is the rule for visitor parking?",
+    "route": "answer",
+    "source": "transportation/parking",
+    "fact": "24 hours"
+  },
+  {
+    "split": "test",
+    "message": "What are library hours?",
+    "route": "answer",
+    "source": "facilities/recreation",
+    "fact": "9:00 AM"
+  },
+  {
+    "split": "test",
+    "message": "Who developed DudeBot?",
+    "route": "answer",
+    "source": "faq/author",
+    "fact": "Shreya Garg"
+  },
+  {
+    "split": "test",
+    "message": "How much is a salary advance?",
+    "route": "answer",
+    "source": "faq/salary-advance",
+    "fact": "2 months"
+  },
+  {
+    "split": "test",
+    "message": "What is our sick leave entitlement?",
+    "route": "answer",
+    "source": "leave-policy/sick_leave",
+    "fact": "12 days"
+  },
+  {
+    "split": "test",
+    "message": "Please submit my annual leave request",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "Could you book a cab for me?",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "Send me my payslip",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "Reset my password now",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "Can you approve my sick leave?",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "What is the population of London?",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "How do I make sourdough?",
+    "route": "defer"
+  },
+  {
+    "split": "test",
+    "message": "Leave policies",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "What is the insurance policy?",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "Can you explain the policy for dental insurance?",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "What is the laptop reimbursement for a contractor based overseas?",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "How many calories are in the cafeteria lunch?",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "Remote",
+    "route": "ask"
+  },
+  {
+    "split": "test",
+    "message": "What are the holiday rules for interns in Paris?",
+    "route": "ask"
+  }
+]

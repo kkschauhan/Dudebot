@@ -1,0 +1,122 @@
+[
+  {
+    "split": "challenge",
+    "message": "How soon should I tell my manager if I am ill?",
+    "route": "answer",
+    "source": "leave-policy/sick_leave",
+    "fact": "9:00 AM"
+  },
+  {
+    "split": "challenge",
+    "message": "I just joined. When can I replace my laptop?",
+    "route": "answer",
+    "source": "it-support/new_laptop",
+    "fact": "3 years"
+  },
+  {
+    "split": "challenge",
+    "message": "Do health benefits include parents?",
+    "route": "answer",
+    "source": "benefits/health_insurance",
+    "fact": "Parents"
+  },
+  {
+    "split": "challenge",
+    "message": "Does the office have a gym and when does it open?",
+    "route": "answer",
+    "source": "facilities/recreation",
+    "fact": "6:00 AM"
+  },
+  {
+    "split": "challenge",
+    "message": "Is spouse coverage included in our health insurance?",
+    "route": "answer",
+    "source": "benefits/health_insurance",
+    "fact": "Spouse"
+  },
+  {
+    "split": "challenge",
+    "message": "What is the minimum password length?",
+    "route": "answer",
+    "source": "it-support/password_reset",
+    "fact": "12 characters"
+  },
+  {
+    "split": "challenge",
+    "message": "Which days should I be in the office on the hybrid model?",
+    "route": "answer",
+    "source": "remote-work/hybrid_model",
+    "fact": "Thursday"
+  },
+  {
+    "split": "challenge",
+    "message": "How do I claim back the cost of my home internet?",
+    "route": "answer",
+    "source": "remote-work/support",
+    "fact": "1,500"
+  },
+  {
+    "split": "challenge",
+    "message": "How much time off am I allowed for a wedding?",
+    "route": "answer",
+    "source": "leave-policy/special_leave",
+    "fact": "3 days"
+  },
+  {
+    "split": "challenge",
+    "message": "Where can I find the helpdesk phone number?",
+    "route": "answer",
+    "source": "it-support/helpdesk",
+    "fact": "5555"
+  },
+  {
+    "split": "challenge",
+    "message": "Would you please book a late night cab?",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "I need you to approve this leave request for me.",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "What is the remaining annual leave on my account?",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "Show me another employee's salary",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "When is my next calendar event?",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "What are the current airport delays?",
+    "route": "defer"
+  },
+  {
+    "split": "challenge",
+    "message": "Does the cafeteria offer vegan breakfast?",
+    "route": "ask"
+  },
+  {
+    "split": "challenge",
+    "message": "Can I use my visitor parking pass overnight?",
+    "route": "ask"
+  },
+  {
+    "split": "challenge",
+    "message": "What is the notice period during probation?",
+    "route": "ask"
+  },
+  {
+    "split": "challenge",
+    "message": "Which insurance policy do you mean?",
+    "route": "ask"
+  }
+]

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DudeBot - Enterprise AI Assistant</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
     
     <!-- Vercel Analytics -->
     <script>
@@ -1783,8 +1782,8 @@
                 <div class="chat-messages" id="chatMessages">
                     <div class="welcome-message">
                         <h2>Welcome to DudeBot</h2>
-                        <p>Your intelligent workplace assistant</p>
-                        <p>Ask me about HR policies, IT support, benefits, facilities, or any workplace-related questions.</p>
+                        <p>Explore sample workplace policies</p>
+                        <p>Try “How much sick leave can I take?” or “Add a task to read the handbook”. Use sample data only. If Groq is enabled, it receives your question and the relevant policy or task and note titles.</p>
                         
                         <div class="features">
                             <div class="feature">
@@ -1873,6 +1872,12 @@
     </div>
 
   <script>
+        function escapeText(value) {
+            const span = document.createElement('span');
+            span.textContent = value;
+            return span.innerHTML;
+        }
+
         class DudeBot {
             constructor() {
                 this.chatMessages = document.getElementById('chatMessages');
@@ -2159,19 +2164,8 @@
                 const message = this.chatInput.value.trim();
                 if (!message) return;
 
-                // Check for todo commands first
-                if (await this.processTodoCommand(message)) {
-                    this.chatInput.value = '';
-                    this.chatInput.style.height = 'auto';
-                    return;
-                }
-
-                // Check for notes commands
-                if (await this.processNotesCommand(message)) {
-                    this.chatInput.value = '';
-                    this.chatInput.style.height = 'auto';
-                    return;
-                }
+                if (this.sendBtn.disabled) return;
+                const request = this.buildRequest(message);
 
                 // Track message sent event
                 if (window.va) {
@@ -2201,14 +2195,16 @@
                         headers: {
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({ message })
+                        body: JSON.stringify(request)
                     });
 
                     const data = await response.json();
                     this.hideTypingIndicator();
                     
-                    if (data.reply) {
-                        this.addMessage(data.reply, 'bot', data.sources, data.knowledgeUsed);
+                    if (data.todoAction || data.notesAction) {
+                        this.reviewProposal(data);
+                    } else if (data.reply) {
+                        this.addMessage(data.reply, 'bot', data.sources, data.knowledgeUsed, data.decision);
                         
                         // Track successful response
                         if (window.va) {
@@ -2245,7 +2241,7 @@
                 }
             }
 
-            addMessage(text, sender, sources = null, knowledgeUsed = false) {
+            addMessage(text, sender, sources = null, knowledgeUsed = false, decision = null) {
                 const messageDiv = document.createElement('div');
                 messageDiv.className = `message ${sender}`;
 
@@ -2259,14 +2255,26 @@
                 const textDiv = document.createElement('div');
                 textDiv.className = 'message-text';
                 
-                // Render markdown for bot messages, plain text for user messages
-                if (sender === 'bot') {
-                    textDiv.innerHTML = marked.parse(text);
-                } else {
-                    textDiv.textContent = text;
-                }
-
+                textDiv.textContent = text;
+                textDiv.style.whiteSpace = 'pre-line';
                 content.appendChild(textDiv);
+
+                if (decision) {
+                    const audit = document.createElement('details');
+                    const summary = document.createElement('summary');
+                    summary.textContent = 'Why this response?';
+                    audit.appendChild(summary);
+                    const info = document.createElement('div');
+                    const parts = [decision.route, decision.reason.replaceAll('_', ' ')];
+                    if (Number.isFinite(decision.score)) {
+                        parts.push('match ' + decision.score.toFixed(2), 'threshold ' + decision.threshold.toFixed(2),
+                            'gap ' + decision.gap.toFixed(2));
+                    }
+                    if (decision.selection) parts.push('fact selection ' + decision.selection);
+                    info.textContent = parts.join(' · ');
+                    audit.appendChild(info);
+                    content.appendChild(audit);
+                }
 
                 if (sources && sources.length > 0) {
                     const sourcesDiv = document.createElement('div');
@@ -2281,13 +2289,6 @@
                         const sourceItem = document.createElement('span');
                         sourceItem.className = 'source-item';
                         sourceItem.textContent = source.title;
-                        
-                        if (source.confidence) {
-                            const confidence = document.createElement('span');
-                            confidence.className = 'confidence-badge';
-                            confidence.textContent = `${source.confidence}%`;
-                            sourceItem.appendChild(confidence);
-                        }
                         
                         sourcesDiv.appendChild(sourceItem);
                     });
@@ -2497,14 +2498,14 @@
                     return;
                 }
 
-                todoList.innerHTML = filteredTodos.map(todo => `
+                todoList.innerHTML = filteredTodos.filter(t => /^\d+$/.test(t.id)).map(todo => `
                     <div class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
                         <div class="todo-checkbox ${todo.completed ? 'checked' : ''}" onclick="dudeBot.toggleTodo('${todo.id}')">
                             ${todo.completed ? '<i class="fas fa-check"></i>' : ''}
                         </div>
                         <div class="todo-content">
-                            <div class="todo-text">${todo.text}</div>
-                            ${todo.priority ? `<div class="todo-priority priority-${todo.priority}">${todo.priority}</div>` : ''}
+                            <div class="todo-text">${escapeText(todo.text)}</div>
+                            ${['low', 'medium', 'high'].includes(todo.priority) ? `<div class="todo-priority priority-${todo.priority}">${todo.priority}</div>` : ''}
                         </div>
                         <div class="todo-actions">
                             <button class="todo-edit-btn" onclick="dudeBot.editTodo('${todo.id}')" title="Edit">
@@ -2535,35 +2536,41 @@
                 localStorage.setItem('todos', JSON.stringify(this.todos));
             }
 
-            // Modern AI-powered Todo Command Processing
-            async processTodoCommand(message) {
-                // Send to backend for AI-powered intent recognition
-                try {
-                    const response = await fetch('/api/chat', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ 
-                            message: message,
-                            context: 'todo_management',
-                            todos: this.todos
-                        })
-                    });
-
-                    const data = await response.json();
-                    
-                    // If the AI detected a todo command and executed it
-                    if (data.todoAction) {
-                        this.handleTodoAction(data.todoAction);
-                        return true;
+            buildRequest(message) {
+                const command = message.replace(/^(?:please |can you |could you )+/i, '');
+                const notes = /^(?:create|make|take|add|search|find|associate|link|favorite|unfavorite|save)\b.*\bnotes?\b/i.test(command);
+                const tasks = /^(?:(?:create|make|add|complete|delete|remove|edit|update|mark)\b.*\b(?:task|todo)\b|mark .+ (?:done|complete)$)/i.test(command);
+                if (!tasks && !notes) return { message };
+                const request = { message, context: notes ? 'notes_management' : 'todo_management' };
+                if (!/^(?:create|make|take|add|save)\b/i.test(command)) {
+                    if (!notes || /^(?:associate|link)\b/i.test(command)) {
+                        request.todos = this.todos.map(({ id, text, completed }) => ({ id, text, completed }));
                     }
-                    
-                    return false;
-                } catch (error) {
-                    console.error('Error processing todo command:', error);
-                    return false;
+                    if (notes) request.notes = this.notes.map(({ id, title }) => ({ id, title }));
                 }
+                return request;
+            }
+
+            reviewProposal(data) {
+                const action = data.todoAction || data.notesAction;
+                const task = this.todos.find(t => t.id === (action.id || action.taskId));
+                const note = this.notes.find(n => n.id === action.noteId);
+                if ((action.id && !task) || (action.taskId && !task) || (action.noteId && !note) ||
+                    (action.type === 'complete' && task?.completed)) {
+                    this.addMessage('The target has changed. Please check the list and try again.', 'bot');
+                    return;
+                }
+                if (action.type !== 'search') {
+                    const details = [action.type + (data.todoAction ? ' task' : ' note'), action.title,
+                        action.priority, action.content, action.tags?.join(', '), note?.title, task?.text];
+                    if (data.decision?.route !== 'confirm' ||
+                        !window.confirm('Apply this local change?\n\n' + details.filter(Boolean).join('\n'))) {
+                        this.addMessage('No changes made.', 'bot');
+                        return;
+                    }
+                }
+                if (data.todoAction) this.handleTodoAction(action);
+                else this.handleNotesAction(action);
             }
 
             handleTodoAction(action) {
@@ -2659,37 +2666,6 @@
                         this.hideNoteModal();
                     }
                 });
-            }
-
-            async processNotesCommand(message) {
-                // Send to backend for AI-powered intent recognition
-                try {
-                    const response = await fetch('/api/chat', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ 
-                            message: message,
-                            context: 'notes_management',
-                            notes: this.notes,
-                            todos: this.todos
-                        })
-                    });
-
-                    const data = await response.json();
-                    
-                    // If the AI detected a notes command and executed it
-                    if (data.notesAction) {
-                        this.handleNotesAction(data.notesAction);
-                        return true;
-                    }
-                    
-                    return false;
-                } catch (error) {
-                    console.error('Error processing notes command:', error);
-                    return false;
-                }
             }
 
             handleNotesAction(action) {
@@ -2888,20 +2864,20 @@
                     return;
                 }
 
-                notesList.innerHTML = filteredNotes.map(note => {
+                notesList.innerHTML = filteredNotes.filter(n => /^\d+$/.test(n.id)).map(note => {
                     const task = note.taskId ? this.todos.find(t => t.id === note.taskId) : null;
                     const tags = note.tags.map(tag => {
                         let className = 'note-tag';
                         if (tag.toLowerCase().includes('urgent')) className += ' urgent-tag';
                         else if (tag.toLowerCase().includes('important')) className += ' important-tag';
                         else if (task) className += ' task-tag';
-                        return `<span class="${className}">${tag}</span>`;
+                        return `<span class="${className}">${escapeText(tag)}</span>`;
                     }).join('');
 
                     return `
                         <div class="note-card ${note.favorite ? 'favorite' : ''}" data-id="${note.id}">
                             <div class="note-header">
-                                <h4 class="note-title">${note.title}</h4>
+                                <h4 class="note-title">${escapeText(note.title)}</h4>
                                 <div class="note-actions">
                                     <button class="note-action-btn note-favorite-btn ${note.favorite ? 'favorited' : ''}" 
                                             onclick="dudeBot.toggleNoteFavorite('${note.id}')" title="Favorite">
@@ -2917,11 +2893,11 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="note-content">${note.content}</div>
+                            <div class="note-content">${escapeText(note.content)}</div>
                             <div class="note-meta">
                                 <div class="note-tags">
                                     ${tags}
-                                    ${task ? `<span class="note-tag task-tag">${task.text}</span>` : ''}
+                                    ${task ? `<span class="note-tag task-tag">${escapeText(task.text)}</span>` : ''}
                                 </div>
                                 <div class="note-date">${new Date(note.updatedAt).toLocaleDateString()}</div>
                             </div>
@@ -2969,13 +2945,6 @@
                 localStorage.setItem('notes', JSON.stringify(this.notes));
             }
         }
-
-        // Configure marked for better rendering
-        marked.setOptions({
-            breaks: true,
-            gfm: true,
-            sanitize: false
-        });
 
         // Initialize the app
         document.addEventListener('DOMContentLoaded', () => {

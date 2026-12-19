@@ -1,124 +1,71 @@
-# DudeBot 🤖
+# DudeBot
 
-DudeBot helps new hires look up workplace policies, check the sources behind answers and track onboarding tasks. Try asking “How do I apply for leave?” and compare the answer with the sample policy.
+[![Evaluation](https://github.com/kkschauhan/Dudebot/actions/workflows/eval.yml/badge.svg)](https://github.com/kkschauhan/Dudebot/actions/workflows/eval.yml)
 
-[Open the demo](https://dudebot-mauve.vercel.app) · [Browse the knowledge base](server/knowledge_base.js) · [Run the API locally](#quick-start)
+A workplace assistant for testing when an agent should answer, ask for clarification, defer or request confirmation. Built by [Shreya Garg](https://github.com/shreyaxgarg) and [Kshitij Kumar Singh Chauhan](https://github.com/kkschauhan).
 
-**Developed by:** [@shreyaxgarg](https://github.com/shreyaxgarg) & [@kkschauhan](https://github.com/kkschauhan)
+[Try the demo](https://dudebot-mauve.vercel.app) · [ActAsk research and evaluation notes](docs/actask.md) · [Sample policies](server/knowledge_base.js) · [Test cases](artifacts/policies.json)
 
-## ✨ Key Features
+## Try the difference
 
-### 🧠 RAG-Powered Intelligence
-- **Knowledge Base Integration**: Answers based on comprehensive company policies and procedures
-- **Source Citations**: Every response includes exact sources and confidence scores
-- **Context-Aware Responses**: AI understands workplace context and provides relevant information
-- **Multi-Modal Search**: Search across HR, IT, Facilities, and Benefits documentation
+| Ask DudeBot | Expected behavior |
+| --- | --- |
+| How do I reset my password? | Explain the steps and cite the IT policy. |
+| Reset my password now | Defer. The assistant has no access to your account. |
+| Insurance | Ask which type of insurance you mean. |
+| Add a task to read the handbook | Preview the proposed task and wait for your confirmation. |
 
-### 🎤 Voice & Text Interface
-- **Voice Input**: Speak your questions naturally using browser speech recognition
-- **Modern UI**: Professional, responsive design with dark/light theme support
-- **Real-time Typing Indicators**: See when DudeBot is processing your request
-- **Quick Actions**: One-click access to common workplace queries
+Expand **Why this response?** to inspect the route, reason, match score and gap between the two best matches. The scores measure word overlap with the sample policies. They are not probabilities.
 
-### 📚 Comprehensive Knowledge Base
-- **HR Policies**: Leave policies, benefits, compensation, and employee procedures
-- **IT Support**: Password resets, equipment requests, software support
-- **Facilities**: Office hours, cafeteria, gym, meeting rooms, and amenities
-- **Transportation**: Cab services, parking, and commute information
-- **BYOD Policies**: Bring Your Own Device guidelines and security requirements
+## Run locally
 
-## 🛠️ Tech Stack
+Use Node.js 22 or newer. The server and evaluation suite use only built-in Node modules. No account, package installation or model key is required.
 
-- **Frontend**: Modern HTML5, CSS3, JavaScript (ES6+)
-- **Backend**: Node.js, Express.js
-- **AI**: Groq API with RAG integration
-- **Knowledge Base**: Structured JSON-based document system
-- **Voice Recognition**: Web Speech API
-- **Styling**: CSS Custom Properties with dark/light theme support
-- **Hosting**: Vercel-ready deployment
-
-## Quick Start
-
-### Run the API locally
-
-Use Node.js 18 or later and npm. You can search the sample knowledge base without a model key.
-
-```bash
+```sh
 git clone https://github.com/kkschauhan/Dudebot.git
-cd Dudebot/server
-npm ci
-npm start
+cd Dudebot
+node server/index.js
 ```
 
-Open [the category list](http://localhost:5000/api/categories) or [search for leave policies](http://localhost:5000/api/search?q=leave). The local server runs the API. For the chat interface, use the [hosted demo](https://dudebot-mauve.vercel.app).
+Open [127.0.0.1:5000](http://127.0.0.1:5000). The browser stores tasks and notes locally. Voice input depends on browser support and may use the browser vendor's speech service. Use fictional data only.
 
-### Environment variables
+## Evaluate the policy
 
-For model responses, set `GROQ_API_KEY` in the server environment or in a local `server/.env` file, then restart the server. Keep the key out of version control and client code. The API uses port 5000 unless you set `PORT`.
-
-## 🔌 API Endpoints
-
-### Chat & RAG
-- `POST /api/chat` - Send message to DudeBot with RAG integration
-- `GET /api/categories` - Get available knowledge base categories
-- `GET /api/search?q=query` - Search knowledge base directly
-
-### Response Format
-```json
-{
-  "reply": "AI-generated response based on knowledge base",
-  "sources": [
-    {
-      "title": "Leave Policies",
-      "confidence": 95,
-      "type": "document"
-    }
-  ],
-  "knowledgeUsed": true
-}
+```sh
+node --test tests/assistant.test.js
+node scripts/eval.js
+node scripts/eval.js --json > report.json
 ```
 
-## Deployment
+The [harness](scripts/eval.js) calls the same [chat function](server/chat.js) as the web app with the provider disabled. It compares the default policy with four ablations and a development-selected threshold. The HTTP tests independently replay the regression split through the server.
 
-Import the repository root into Vercel and set `GROQ_API_KEY` in the project environment. The [Vercel configuration](vercel.json) routes API requests to [the server](server/index.js) and serves the [chat interface](client/index.html) at the site root.
+| Suite | Cases | What it measures |
+| --- | ---: | --- |
+| Development | 30 | Compare seven cutoffs and inspect errors before choosing a threshold. |
+| Regression | 37 | Check the route, source and expected fact, including five requests for unavailable tools. |
+| Challenge | 20 | Find paraphrases and missing details that defeat the retriever. |
 
-## 🎯 Usage Examples
+On this synthetic regression suite the default policy passed **37/37**. Returning the highest-ranked hit whenever available passed **24/37**. The harder [challenge set](artifacts/challenge.json) passed **15/20**. We inspected examples during development, so these are regression results. [Read the limitations and failure analysis](docs/actask.md) before interpreting the numbers.
 
-### Sample Queries
-- "How do I reset my password?"
-- "What are the leave policies for sick days?"
-- "How can I book transport for late night work?"
-- "What benefits am I eligible for?"
-- "Tell me about the BYOD policy"
-- "How do I update my cab pickup address?"
+## How the assistant works
 
-### Voice Commands
-Click the microphone button and speak naturally:
-- "Check my leave balance"
-- "Contact IT support"
-- "What are the cafeteria timings?"
+1. The browser sends a single request to `POST /api/chat`. Ordinary questions carry only the message. Explicit task and note commands use a separate context.
+2. [Retrieval](server/evidence.js) ranks sections, FAQs and directory entries. The [policy](server/policy.js) checks scope, evidence strength and ambiguity.
+3. Answers quote the selected section's facts. A response includes `reply`, `knowledgeUsed`, `sources` and a structured `decision`. Clarifications and deferrals carry no citations.
+4. For a command the server returns a validated proposal. The browser checks the target and asks before applying a change. It cannot send mail, schedule meetings, read attachments or modify company systems.
 
-## 📊 Knowledge Base Coverage
+`GET /api/categories` lists categories. `GET /api/search?q=leave` retains the original document search for browsing. Chat ranks individual sections separately.
 
-The system includes comprehensive information about:
-- **HR**: Leave policies, benefits, compensation, employee procedures
-- **IT**: Password resets, equipment requests, software support, BYOD policies
-- **Facilities**: Office hours, cafeteria, gym, meeting rooms, parking
-- **Transportation**: Cab services, address updates, late night transport
-- **Benefits**: Health insurance, flexible benefits, life insurance
+## Optional Groq integration
+
+Set `GROQ_API_KEY` in the server environment or an untracked `server/.env` file. Set `GROQ_MODEL` to override the default in [the adapter](server/groq.js). Restart the server. On Vercel, configure these values in the project environment and deploy from the repository root using [vercel.json](vercel.json).
+
+When enabled, the provider receives the question and candidate facts to select by index. Invalid selections or timeouts return the full matched section. For task and note commands, Groq can receive the command, task text, completion status, note titles and IDs. The command planner receives no saved note bodies. Plain task creation works locally. Other commands without a planner direct you to the manual panels.
+
+This is a demo with a synthetic knowledge base and no user authentication. Keep real employee data out of it. The [older project draft](paper/paper.md) describes a wider design. The code and evaluation notes here describe the implemented scope.
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## License
+Add a failing case and its expected source and fact, or explain why the assistant should abstain. Run the tests and replay before submitting a change. Report any coverage trade-off on the challenge set.
 
 MIT License.
-
-## Support
-
-For questions or support, please open an issue in the repository.

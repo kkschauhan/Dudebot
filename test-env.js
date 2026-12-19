@@ -1,13 +1,12 @@
-require('dotenv').config();
+'use strict';
 
-console.log('Testing environment variables...');
-console.log('OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'SET' : 'NOT SET');
-console.log('PORT:', process.env.PORT);
-console.log('NODE_ENV:', process.env.NODE_ENV);
-
-if (!process.env.OPENAI_API_KEY) {
-  console.error('❌ OPENAI_API_KEY is missing!');
+const fs = require('node:fs');
+const path = require('node:path');
+const env = path.join(__dirname, 'server', '.env');
+if (+process.versions.node.split('.')[0] < 22) {
+  console.error('Use Node.js 22 or newer.');
   process.exit(1);
-} else {
-  console.log('✅ OPENAI_API_KEY is set');
 }
+if (fs.existsSync(env)) process.loadEnvFile(env);
+console.log('Node', process.version);
+console.log('Groq integration', process.env.GROQ_API_KEY ? 'configured' : 'off (local mode)');
