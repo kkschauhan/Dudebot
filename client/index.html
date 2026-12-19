@@ -2271,6 +2271,7 @@
                             'gap ' + decision.gap.toFixed(2));
                     }
                     if (decision.selection) parts.push('fact selection ' + decision.selection);
+                    if (decision.fallback) parts.push(decision.fallback.replaceAll('_', ' '));
                     info.textContent = parts.join(' · ');
                     audit.appendChild(info);
                     content.appendChild(audit);

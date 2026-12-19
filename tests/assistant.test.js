@@ -54,8 +54,13 @@ test('Groq adapter uses constrained JSON and handles provider failure without le
   });
   const body = { message: 'sick leave' };
   assert.equal((await chat(body, { model })).decision.selection, 'model');
-  const down = groq('fake', 'test-model', async () => ({ ok: false }));
-  assert.equal((await chat(body, { model: down })).decision.selection, 'fallback');
+  const down = groq('fake', 'test-model', async () => ({ ok: false, status: 401 }));
+  const fallback = await chat(body, { model: down });
+  assert.equal(fallback.decision.selection, 'fallback');
+  assert.equal(fallback.decision.fallback, 'access_denied');
+  const unexpected = await chat(body, { model: async () => { throw new Error('private'); } });
+  assert.equal(unexpected.decision.fallback, 'connection_error');
+  assert.ok(!JSON.stringify(unexpected).includes('private'));
   assert.equal(groq(''), undefined);
 });
 

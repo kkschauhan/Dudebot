@@ -98,21 +98,29 @@ async function chat(body, { model, policy, search = retrieve } = {}) {
   const { id, title, category, type, facts } = hits[0];
   let evidence = facts;
   let selection = 'local';
+  let fallback;
   // The model can select facts, never write facts or change the route.
   if (model && facts.length > 1) {
     try {
       const result = await model('select', { message, title, facts });
       if (!Array.isArray(result?.indices) || !result.indices.length ||
           !result.indices.every(i => Number.isInteger(i) && i >= 0 && i < facts.length)) {
+        fallback = 'invalid_selection';
         throw new Error('Invalid selection');
       }
       evidence = [...new Set(result.indices)].map(i => facts[i]);
       selection = 'model';
-    } catch {
+    } catch (error) {
       selection = 'fallback';
+      // Only named categories belong in the public trace. Never expose a raw provider error.
+      const known = ['request_rejected', 'access_denied', 'model_unavailable',
+        'input_too_large', 'rate_limit', 'provider_unavailable'];
+      fallback ??= known.includes(error?.category) ? error.category :
+        error?.name === 'TimeoutError' ? 'timeout' :
+        error instanceof SyntaxError ? 'invalid_json' : 'connection_error';
     }
   }
-  return response(evidence.join('\n'), { ...decision, selection }, {
+  return response(evidence.join('\n'), { ...decision, selection, ...(fallback ? { fallback } : {}) }, {
     sources: [{ id, title, type, category, evidence }], knowledgeUsed: true
   });
 }

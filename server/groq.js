@@ -42,7 +42,12 @@ function groq(key, name = defaultModel, request = fetch) {
     if (!result.ok) {
       // Preserve the reason for operators without logging headers, prompts or response bodies.
       console.warn('Groq request failed', { mode, status: result.status });
-      throw new Error('Provider unavailable');
+      const failure = new Error('Provider unavailable');
+      failure.category = ({
+        400: 'request_rejected', 401: 'access_denied', 403: 'access_denied',
+        404: 'model_unavailable', 413: 'input_too_large', 429: 'rate_limit'
+      })[result.status] || 'provider_unavailable';
+      throw failure;
     }
     return JSON.parse((await result.json()).choices[0].message.content);
   };
